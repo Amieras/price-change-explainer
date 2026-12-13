@@ -1,6 +1,6 @@
 # Price Change Explainer
 
-A Python procurement assistant that reads exported legacy SAP BOM files and supplier Excel price histories, compares product costs year over year, and explains documented supplier reasons with source traceability.
+A Python-based procurement assistant that helps compare product costs using exported SAP BOM files and supplier Excel price records. It looks at year-to-year price changes and helps explain why costs have changed, using the reasons provided by suppliers.
 
 - Scenario: 1 — keep the existing email and Excel supplier process.
 - Author: Amieras
