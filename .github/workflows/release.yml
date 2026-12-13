@@ -1,0 +1,22 @@
+name: Windows installer
+on:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+      - name: Build application
+        shell: pwsh
+        run: ./installer/build_windows.ps1
+      - name: Build installer
+        shell: pwsh
+        run: iscc installer/price-change-explainer.iss
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: installer/output/PriceChangeExplainer-Setup-1.0.0.exe

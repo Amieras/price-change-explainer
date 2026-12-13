@@ -1,0 +1,10 @@
+flowchart LR
+  A[Legacy SAP display-only] -->|CSV/XLSX exports| B[Read-only importer]
+  C[Company Excel price lists] -->|Read-only| B
+  B --> D[Normalized procurement data]
+  D --> E[BOM costing and comparison]
+  E --> F[Evidence selector]
+  F --> G[AI provider / deterministic fallback]
+  G --> H[Procurement explanation with source citations]
+  I[New application database] -. scenario 2 only .-> E
+  J[Approved price export] -->|Manual item-manager entry| A

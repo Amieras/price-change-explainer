@@ -1,0 +1,8 @@
+digraph G { rankdir=LR; node [shape=box,style="rounded,filled",fillcolor="#eef4ff",color="#4263a5",fontname="Arial"]; SAP [label="Legacy SAP
+Display-only"]; EX [label="CSV / XLSX exports"]; CO [label="Company Excel
+price history"]; IN [label="Python read-only
+import + cleaning"]; DATA [label="Normalized data
++ source lineage"]; COST [label="Decimal BOM
+costing + comparison"]; AI [label="AI summary
++ deterministic fallback"]; OUT [label="Procurement answer
+source file / sheet / row"]; SAP -> EX -> IN; CO -> IN; IN -> DATA -> COST -> AI -> OUT; }

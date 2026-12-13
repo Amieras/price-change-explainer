@@ -1,0 +1,18 @@
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+from .service import dataset,product_report
+app=FastAPI(title='Price Change Explainer',version='1.0.0')
+
+PAGE=r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Price Change Explainer</title><style>body{font:16px system-ui;max-width:1100px;margin:32px auto;padding:0 18px;color:#1e293b}header{border-bottom:1px solid #ddd;margin-bottom:24px}button,select{padding:10px;border:1px solid #94a3b8;border-radius:8px;background:white}button{background:#1d4ed8;color:white;cursor:pointer}pre{white-space:pre-wrap;background:#f1f5f9;padding:18px;border-radius:10px}.card{border:1px solid #e2e8f0;padding:16px;border-radius:12px;margin:16px 0}.muted{color:#64748b}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0}</style></head><body><header><h1>Price Change Explainer</h1><p class="muted">Procurement evidence from read-only SAP exports and supplier price lists.</p></header><section class="card"><h2>Product analysis</h2><label for="product">Choose product</label> <select id="product"></select> <button onclick="run()">Explain price change</button></section><div id="out"></div><script>async function init(){let r=await fetch('/api/products');let d=await r.json();let s=document.getElementById('product');d.products.forEach(p=>{let o=document.createElement('option');o.value=p;o.textContent=p;s.append(o)})}async function run(){let p=document.getElementById('product').value;let r=await fetch('/api/products/'+encodeURIComponent(p));let d=await r.json();let out=document.getElementById('out');if(!r.ok){out.textContent=d.detail||'Could not load';return}let rows=d.changes.map(c=>`<tr><td>${esc(c.item)}</td><td>${esc(c.direction)}</td><td>${esc(c.delta)}</td><td>${esc(c.supplier||'—')}</td><td>${esc(c.remark||'No reason recorded')}</td><td>${esc((c.source?.file||'')+' / '+(c.source?.sheet||'CSV')+' / row '+(c.source?.row||''))}</td></tr>`).join('');out.innerHTML=`<div class="card"><h2>${esc(d.product)}</h2><p>Old: ${esc(d.old_total)} ${esc(d.currency)} · Re-costed current: ${esc(d.current_total)} ${esc(d.currency)} · Change: ${esc(d.delta)} ${esc(d.currency)}</p><p>SAP CS03 reference: ${esc(d.sap_reference_total??'not supplied')} · Reconciliation difference: ${esc(d.sap_reconciliation_delta??'not available')}</p><h3>AI / evidence explanation</h3><pre>${esc(d.explanation.answer)}</pre><h3>Item movements</h3><table><tr><th>Item</th><th>Direction</th><th>Delta</th><th>Supplier</th><th>Remark</th><th>Source</th></tr>${rows}</table><h3>2027 forward quotes</h3><ul>${(d.future_quotes_2027||[]).map(q=>`<li>${esc(q.item)} — ${esc(q.supplier)}: ${esc(q.currency)} ${esc(q.price)} per ${esc(q.price_per)}. ${esc(q.remark||'No remark recorded')} (${esc(q.source.file)} / ${esc(q.source.sheet||'CSV')} / row ${esc(q.source.row)})</li>`).join('')||'<li>No 2027 quotes found.</li>'}</ul><h3>Warnings</h3><ul>${d.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}init()</script></body></html>"""
+@app.get('/',response_class=HTMLResponse)
+def home(): return PAGE
+@app.get('/api/health')
+def health():
+    d=dataset(); return {'status':'ok','products':len(d['products']),'warnings':d['warnings']}
+@app.get('/api/products')
+def products(): return {'products':sorted(dataset()['products'])}
+@app.get('/api/products/{product}')
+def analyze(product:str):
+    try: return product_report(product)
+    except KeyError as e: raise HTTPException(404,str(e))

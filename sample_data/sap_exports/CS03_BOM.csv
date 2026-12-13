@@ -1,0 +1,5 @@
+Product,Component,Description,Quantity,BOM Cost
+PROD-100,MAT-001,Steel bracket,2,32
+PROD-100,MAT-002,Fastener pack,1,8
+PROD-200,MAT-001,Steel bracket,1,16
+PROD-200,MAT-003,Control unit,1,55
